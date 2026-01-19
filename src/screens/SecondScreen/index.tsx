@@ -1,19 +1,38 @@
-import { StyleSheet, Text, View, Button } from 'react-native';
-import React from 'react';
-import { useUser } from '../../context/UserContext';
+import {
+  StyleSheet,
+  Text,
+  View,
+  FlatList,
+  TouchableOpacity,
+} from 'react-native';
+import React, { useContext } from 'react';
+import { FavoritesContext } from '../../context/FavoritesContext';
 
-const SecondScreen = ({ navigation }: any) => {
-  const { userInfo } = useUser();
+const SecondScreen = () => {
+  const { favorites, toggleFavorite } = useContext(FavoritesContext);
+
+  if (favorites.length === 0) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.emptyText}>Henüz Favori Eklemediniz...</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Şu an global state içerisindeyiz</Text>
-      <View style={styles.card}>
-        <Text style={styles.nameText}>{userInfo.name}</Text>
-        <Text style={styles.jobText}>{userInfo.job}</Text>
-      </View>
-      <View style={{ marginTop: 20 }}>
-        <Button title="Geri Dön" onPress={() => navigation.goBack()} />
-      </View>
+      <FlatList
+        data={favorites}
+        keyExtractor={item => item.id}
+        renderItem={({ item }: any) => (
+          <View style={styles.card}>
+            <Text style={styles.text}>{item.name}</Text>
+            <TouchableOpacity onPress={() => toggleFavorite(item)}>
+              <Text style={styles.icon}>💔</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      />
     </View>
   );
 };
@@ -21,38 +40,17 @@ const SecondScreen = ({ navigation }: any) => {
 export default SecondScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  label: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 10,
-  },
+  container: { flex: 1, padding: 20, backgroundColor: 'white' },
   card: {
-    width: '80%',
-    backgroundColor: '#4a90e2',
-    padding: 30,
-    borderRadius: 20,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 20,
+    marginBottom: 10,
+    borderRadius: 10,
+    borderWidth: 2,
   },
-  nameText: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: 'white',
-    marginBottom: 5,
-  },
-  jobText: {
-    fontSize: 18,
-    color: '#e1f5fe',
-    fontStyle: 'italic',
-  },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  text: { fontSize: 18, fontWeight: 'bold', color: '#d32f2f' },
+  emptyText: { fontSize: 18, color: 'gray' },
+  icon: { fontSize: 22 },
 });

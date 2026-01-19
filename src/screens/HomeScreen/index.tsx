@@ -1,54 +1,43 @@
 import {
-  Alert,
   StyleSheet,
   Text,
-  View,
-  TextInput,
   TouchableOpacity,
+  View,
+  FlatList,
 } from 'react-native';
-import React, { useState } from 'react';
-import { useUser } from '../../context/UserContext';
+import React, { useContext } from 'react';
+import { FavoritesContext } from '../../context/FavoritesContext';
 
-const HomeScreen = ({ navigation }: any) => {
-  const [name, setName] = useState('');
-  const [job, setJob] = useState('');
+const LANGUAGES = [
+  { id: '1', name: 'JavaScript' },
+  { id: '2', name: 'Java' },
+  { id: '3', name: 'Python' },
+  { id: '4', name: 'Dart' },
+  { id: '5', name: 'Kotlin' },
+];
+const HomeScreen = () => {
+  const { favorites, toggleFavorite } = useContext(FavoritesContext);
 
-  const { saveUser } = useUser();
+  const FavCard = ({ item }: any) => {
+    const isFavorite = favorites.some((fav: any) => fav.id === item.id);
 
-  const handleSave = () => {
-    if (name.length === 0 || job.length === 0) {
-      Alert.alert('Hata', 'Lütfen tüm alanları doldurun');
-      return;
-    }
-    //1.veriyi ;Global state'e gönder (context)
-    saveUser(name, job);
-    //2. navigasyon yönlendirme
-    setName('');
-    setJob('');
-    navigation.navigate('Second');
+    return (
+      <View style={styles.card}>
+        <Text style={styles.text}>{item.name}</Text>
+        <TouchableOpacity onPress={() => toggleFavorite(item)}>
+          <Text style={styles.icon}>{isFavorite ? '❤️' : '⁠♡'}</Text>
+        </TouchableOpacity>
+      </View>
+    );
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Kullanıcı Kaydı</Text>
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          placeholder="Adınız Soyadınız"
-          value={name}
-          onChangeText={setName}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Mesleğiniz"
-          value={job}
-          onChangeText={setJob}
-        />
-      </View>
-
-      <TouchableOpacity style={styles.button} onPress={handleSave}>
-        <Text style={styles.buttonText}>Bilgileri Kaydet ve İlere</Text>
-      </TouchableOpacity>
+      <FlatList
+        data={LANGUAGES}
+        keyExtractor={(item: any) => item.id}
+        renderItem={FavCard}
+      />
     </View>
   );
 };
@@ -58,36 +47,17 @@ export default HomeScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  text: {
-    fontSize: 30,
-    color: 'black',
-    textAlign: 'center',
-  },
-  input: {
+    padding: 20,
     backgroundColor: 'white',
-    padding: 15,
-    borderWidth: 1,
-    borderColor: 'gray',
-    borderRadius: 20,
   },
-  inputContainer: {
-    gap: 20,
-    padding: 10,
+  card: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    padding: 20,
+    marginBottom: 10,
+    borderRadius: 10,
+    borderWidth: 2,
   },
-  button: {
-    alignSelf: 'center',
-    backgroundColor: '#4a90e2',
-    padding: 15,
-    borderRadius: 20,
-    alignItems: 'center',
-    width: '90%',
-    marginTop: 10,
-  },
-  buttonText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
+  text: { fontSize: 18, fontWeight: 'bold' },
+  icon: { fontSize: 24 },
 });

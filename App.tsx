@@ -1,28 +1,23 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { UserProvider } from './src/context/UserContext';
-
+import { FavoritesProvider } from './src/context/FavoritesContext';
 import HomeScreen from './src/screens/HomeScreen';
 import SecondScreen from './src/screens/SecondScreen';
 
-const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
 const App = () => {
   return (
-    <UserProvider>
+    <FavoritesProvider>
       <NavigationContainer>
-        <Stack.Navigator>
-          <Stack.Screen
-            name="Home"
-            component={HomeScreen}
-            options={{ title: 'Home', headerTitleAlign: 'center' }}
-          />
-          <Stack.Screen name="Second" component={SecondScreen} />
-        </Stack.Navigator>
+        <Tab.Navigator>
+          <Tab.Screen name="Home" component={HomeScreen} />
+          <Tab.Screen name="Favs" component={SecondScreen} />
+        </Tab.Navigator>
       </NavigationContainer>
-    </UserProvider>
+    </FavoritesProvider>
   );
 };
 
